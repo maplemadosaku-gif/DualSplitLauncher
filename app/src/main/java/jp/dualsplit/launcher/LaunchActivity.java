@@ -11,8 +11,6 @@ import android.os.Looper;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.Log;
-import android.view.Gravity;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.List;
@@ -20,26 +18,23 @@ import java.util.List;
 /**
  * ショートカットから呼ばれる本体。
  *
- * 流れ：
- *  1. 個人側ゲームを「隣に開く」フラグ付きで起動 → この画面とゲームで分割画面になる
- *  2. 少し待ってから、この画面がいる側に仕事用ゲームを起動 → この画面が仕事用ゲームに置き換わる
+ * 流れ（v2：順番を逆にした版）：
+ *  1. 仕事用プロファイルのゲームを先に全画面で起動
+ *  2. 少し待ってから、個人側ゲームを「隣に開く」フラグ付きで起動 → 2つで分割画面になる
  *  3. この画面は役目を終えたら自動で閉じる
+ *
+ * 仕事用ゲームは「隣に開く」指定を渡せない起動方法しかないため、
+ * 指定が確実に効く個人側を後から開く順番にしている。
  */
 public class LaunchActivity extends Activity {
     private static final String TAG = "DualSplit";
-    private static final long FIRST_DELAY_MS = 150;
+    private static final long FIRST_DELAY_MS = 100;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private boolean secondLaunched = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        TextView tv = new TextView(this);
-        tv.setText("2窓で起動中…");
-        tv.setTextSize(20);
-        tv.setGravity(Gravity.CENTER);
-        setContentView(tv);
 
         ComponentName personal = Prefs.myGame(this);
         if (personal == null) {
@@ -49,36 +44,35 @@ public class LaunchActivity extends Activity {
             return;
         }
 
-        Intent first = new Intent(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_LAUNCHER)
-                .setComponent(personal)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                        | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
-
         int delay = Prefs.delayMs(this);
         handler.postDelayed(() -> {
-            try {
-                startActivity(first);
-            } catch (Exception e) {
-                Log.w(TAG, "first launch failed", e);
-                toast("個人側のゲームを起動できませんでした");
+            String err = launchWorkGame();
+            if (err != null) {
+                toast(err);
+                handler.removeCallbacksAndMessages(null);
                 finish();
             }
         }, FIRST_DELAY_MS);
 
-        handler.postDelayed(this::launchSecond, FIRST_DELAY_MS + delay);
+        handler.postDelayed(() -> launchPersonalAdjacent(personal), FIRST_DELAY_MS + delay);
         // 念のため、一定時間後には必ず閉じる
-        handler.postDelayed(this::finish, FIRST_DELAY_MS + delay + 6000);
+        handler.postDelayed(this::finish, FIRST_DELAY_MS + delay + 3000);
     }
 
-    private void launchSecond() {
-        if (isFinishing()) return;
-        secondLaunched = true;
-        String err = launchWorkGame();
-        if (err != null) {
-            toast(err);
-            finish();
+    /** 個人側ゲームを、いま前面にある仕事用ゲームの隣に開く */
+    private void launchPersonalAdjacent(ComponentName personal) {
+        Intent intent = new Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .setComponent(personal)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            Log.w(TAG, "personal launch failed", e);
+            toast("個人側のゲームを起動できませんでした");
         }
+        handler.postDelayed(this::finish, 1000);
     }
 
     /** 仕事用プロファイルのゲームを起動。失敗時はエラーメッセージを返す */
@@ -114,13 +108,6 @@ public class LaunchActivity extends Activity {
             }
         }
         return "仕事用のゲームを起動できませんでした（設定画面で仕事用ゲームを確認してください）";
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        // 仕事用ゲームに置き換わって見えなくなったら閉じる
-        if (secondLaunched) finish();
     }
 
     @Override

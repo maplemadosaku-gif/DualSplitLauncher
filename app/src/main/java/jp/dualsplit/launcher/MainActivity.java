@@ -9,7 +9,9 @@ import android.content.pm.LauncherActivityInfo;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.graphics.drawable.Icon;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.os.Process;
 import android.os.UserHandle;
 import android.view.View;
@@ -91,9 +93,21 @@ public class MainActivity extends Activity {
             @Override public void onStopTrackingTouch(SeekBar s) {}
         });
         root.addView(bar);
-        text("分割画面にならない／片方しか開かない時は長めにしてみてください。");
+        text("仕事用を先に開いて、この時間のあとに個人側を隣に開きます。"
+                + "\n個人側が全画面で開く／開かない時は長めにしてみてください。");
 
-        section("④ 起動");
+        section("④ 重ねて表示の許可");
+        boolean overlay = Settings.canDrawOverlays(this);
+        text(overlay
+                ? "許可済み ✓"
+                : "未許可：個人側のゲームが開かない場合は、ここを許可してください（後から2つ目を開くために使います）");
+        if (!overlay) {
+            button("許可する画面を開く", v -> startActivity(new Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName()))));
+        }
+
+        section("⑤ 起動");
         button("テスト起動", v -> startActivity(new Intent(this, LaunchActivity.class)));
         button("ホーム画面にショートカットを作る", v -> pinShortcut());
 

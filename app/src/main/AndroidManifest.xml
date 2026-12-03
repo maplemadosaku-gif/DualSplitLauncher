@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- 仕事用ゲームが前面に出たあと、個人側ゲームを後から開くため（重ねて表示の許可） -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
     <!-- 端末内の「ホームに出てくるアプリ」を一覧するため -->
     <queries>
         <intent>
@@ -31,6 +34,7 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:taskAffinity="jp.dualsplit.launcher.run"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:resizeableActivity="true" />
 
         <!--
