@@ -56,7 +56,7 @@ public class LaunchActivity extends Activity {
 
         handler.postDelayed(() -> launchPersonalAdjacent(personal), FIRST_DELAY_MS + delay);
         // 念のため、一定時間後には必ず閉じる
-        handler.postDelayed(this::finish, FIRST_DELAY_MS + delay + 3000);
+        handler.postDelayed(() -> finish(), FIRST_DELAY_MS + delay + 3000);
     }
 
     /** 個人側ゲームを、いま前面にある仕事用ゲームの隣に開く */
@@ -72,7 +72,7 @@ public class LaunchActivity extends Activity {
             Log.w(TAG, "personal launch failed", e);
             toast("個人側のゲームを起動できませんでした");
         }
-        handler.postDelayed(this::finish, 1000);
+        handler.postDelayed(() -> finish(), 1000);
     }
 
     /** 仕事用プロファイルのゲームを起動。失敗時はエラーメッセージを返す */
