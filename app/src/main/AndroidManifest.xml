@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 端末内の「ホームに出てくるアプリ」を一覧するため -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@android:style/Theme.DeviceDefault.DayNight"
+        android:allowBackup="false">
+
+        <!-- 設定画面 -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- ショートカットから呼ばれる「2窓起動」本体 -->
+        <activity
+            android:name=".LaunchActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity="jp.dualsplit.launcher.run"
+            android:resizeableActivity="true" />
+
+        <!--
+          仕事用プロファイル側にこのアプリを入れた場合の予備ルート。
+          別プロファイルから呼び出すにはランチャー登録が必要なため、アイコンも出ます。
+        -->
+        <activity
+            android:name=".WorkSideActivity"
+            android:label="@string/work_side_label"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity="jp.dualsplit.launcher.work"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
