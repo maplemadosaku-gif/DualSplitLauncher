@@ -8,7 +8,6 @@ import android.content.pm.CrossProfileApps;
 import android.content.pm.LauncherActivityInfo;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
-import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -27,6 +26,7 @@ import java.util.function.Consumer;
 
 /** 設定画面 */
 public class MainActivity extends Activity {
+    private static final String SHORTCUT_ID = "dual_split_launch";
     private LinearLayout root;
 
     @Override
@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
             buildWorkSide();
         } else {
             buildPersonalSide();
+            refreshPinnedShortcut();
         }
     }
 
@@ -153,18 +154,36 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "このホームアプリはショートカット作成に対応していません", Toast.LENGTH_LONG).show();
             return;
         }
+        sm.requestPinShortcut(shortcutInfo(), null);
+    }
+
+    private ShortcutInfo shortcutInfo() {
         ComponentName game = Prefs.myGame(this);
         boolean maple = game != null && game.getPackageName().contains(Prefs.AUTO_KEYWORD);
         String shortLabel = maple ? "メイプル2窓" : "2窓起動";
 
         Intent intent = new Intent(this, LaunchActivity.class).setAction(Intent.ACTION_VIEW);
-        ShortcutInfo info = new ShortcutInfo.Builder(this, "dual_split_launch")
+        return new ShortcutInfo.Builder(this, SHORTCUT_ID)
                 .setShortLabel(shortLabel)
                 .setLongLabel("個人＋仕事用を2窓で起動")
-                .setIcon(Icon.createWithResource(this, R.mipmap.ic_launcher))
+                .setIcon(ShortcutIcon.build(this))
                 .setIntent(intent)
                 .build();
-        sm.requestPinShortcut(info, null);
+    }
+
+    /** 作成済みのショートカットのアイコンを、今のゲーム設定に合わせて更新する */
+    private void refreshPinnedShortcut() {
+        try {
+            ShortcutManager sm = getSystemService(ShortcutManager.class);
+            if (sm == null) return;
+            for (ShortcutInfo si : sm.getPinnedShortcuts()) {
+                if (SHORTCUT_ID.equals(si.getId())) {
+                    sm.updateShortcuts(java.util.Collections.singletonList(shortcutInfo()));
+                    return;
+                }
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private String delayLabel(int ms) {

@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 上下に分割された2つの画面のアイコン（108dpのうち中央66dpが見える範囲） -->
+<!-- 上下分割の画面＋歯車（設定アプリだとわかるように）。108dpのうち中央66dpが見える範囲 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FF9A3C"
-        android:pathData="M36,30 h36 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-36 a4,4 0 0 1 -4,-4 v-16 a4,4 0 0 1 4,-4 z" />
-    <path
-        android:fillColor="#4FC3F7"
-        android:pathData="M36,58 h36 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-36 a4,4 0 0 1 -4,-4 v-16 a4,4 0 0 1 4,-4 z" />
+    <path android:fillColor="#FF9A3C" android:pathData="M38,34 h28 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-28 a4,4 0 0 1 -4,-4 v-10 a4,4 0 0 1 4,-4 z" />
+    <path android:fillColor="#4FC3F7" android:pathData="M38,56 h28 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-28 a4,4 0 0 1 -4,-4 v-10 a4,4 0 0 1 4,-4 z" />
+    <path android:fillColor="#1F2A44" android:pathData="M80.0,64.5 a16.5,16.5 0 1 0 -33,0 a16.5,16.5 0 1 0 33,0 Z" />
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M73.42,65.72 L76.12,67.61 L74.62,71.23 L71.38,70.65 L69.65,72.38 L70.23,75.62 L66.61,77.12 L64.72,74.42 L62.28,74.42 L60.39,77.12 L56.77,75.62 L57.35,72.38 L55.62,70.65 L52.38,71.23 L50.88,67.61 L53.58,65.72 L53.58,63.28 L50.88,61.39 L52.38,57.77 L55.62,58.35 L57.35,56.62 L56.77,53.38 L60.39,51.88 L62.28,54.58 L64.72,54.58 L66.61,51.88 L70.23,53.38 L69.65,56.62 L71.38,58.35 L74.62,57.77 L76.12,61.39 L73.42,63.28 Z M68.3,64.5 a4.8,4.8 0 1 0 -9.6,0 a4.8,4.8 0 1 0 9.6,0 Z" />
 </vector>
